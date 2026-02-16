@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Babbby's Love & Fun Games</title>
+<style>
+  body {
+    background-color: #ffe6e6;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    color: #cc0000;
+    font-size: 2em;
+  }
+  p {
+    font-size: 1.2em;
+  }
+
+  /* Cute character (heart with face) */
+  #character {
+    margin-top: 20px;
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  #heartFace {
+    font-size: 120px;
+    cursor: default;
+  }
+
+  /* Question section */
+  #questionSection {
+    margin-top: 30px;
+  }
+  #question {
+    font-size: 1.5em;
+    color: #b30000;
+    margin-bottom: 20px;
+  }
+
+  /* Buttons container for love question */
+  #buttonsContainer {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  /* Buttons styles */
+  .answerButton {
+    padding: 15px 30px;
+    font-size: 1.2em;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: #ff9999;
+    color: #800000;
+    position: relative;
+  }
+
+  /* "No" button moves away on hover */
+  #noBtn:hover {
+    position: absolute;
+    animation: moveAway 0.5s forwards;
+  }
+
+  @keyframes moveAway {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(200px, -100px); opacity: 0; }
+  }
+
+  /* "Yes a lot" button enlarges on hover */
+  #yesBtn:hover {
+    transform: scale(1.5);
+    background-color: #ff4d4d;
+  }
+
+  /* Style for game sections */
+  .gameSection {
+    margin-top: 40px;
+    border: 2px dashed #ff9999;
+    padding: 20px;
+    border-radius: 15px;
+    background-color: #fff0f5;
+  }
+  h2 {
+    color: #b30000;
+  }
+
+  /* Catch the Hearts game styles */
+  #catchGame {
+    position: relative;
+    width: 80%;
+    height: 300px;
+    margin: 0 auto;
+    background-color: #ffe6f0;
+    overflow: hidden;
+    border-radius: 15px;
+    border: 3px dashed #ff9999;
+  }
+  .fallingHeart {
+    position: absolute;
+    font-size: 30px;
+    top: -50px;
+    cursor: pointer;
+  }
+
+  #catchScore {
+    margin-top: 10px;
+    font-size: 1.2em;
+    color: #b30000;
+  }
+
+  /* Memory Match styles */
+  #memoryGame {
+    display: grid;
+    grid-template-columns: repeat(4, 80px);
+    gap: 10px;
+    justify-content: center;
+  }
+  .card {
+    width: 80px;
+    height: 80px;
+    background-color: #ffe6e6;
+    border: 2px solid #ff9999;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 2em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .matched {
+    background-color: #ffe6e6;
+    cursor: default;
+  }
+
+  /* Reveal message style */
+  #revealMessage {
+    margin-top: 20px;
+    font-size: 1.3em;
+    color: #b30000;
+  }
+</style>
+</head>
+<body>
+
+<h1>💖 How much do you love me, my babbby? 💖</h1>
+
+<!-- Cute character (heart face) -->
+<div id="character">
+  <div id="heartFace">😍</div>
+</div>
+
+<!-- Love question and answer buttons -->
+<div id="questionSection">
+  <div id="question">Do you love me a lot? 💕</div>
+  <div id="buttonsContainer">
+    <button class="answerButton" id="noBtn">No</button>
+    <button class="answerButton" id="yesBtn">Yes a lot</button>
+  </div>
+</div>
+
+<!-- Message display -->
+<div id="message"></div>
+
+<!-- Game: Catch the Hearts -->
+<div class="gameSection" id="catchTheHeartsSection">
+  <h2>🎉 Catch the Hearts! 🎉</h2>
+  <div id="catchGame"></div>
+  <div id="catchScore">Score: 0</div>
+</div>
+
+<!-- Game: Memory Match -->
+<div class="gameSection" id="memoryMatchSection">
+  <h2>🧩 Memory Match! 🧩</h2>
+  <div id="memoryGame"></div>
+</div>
+
+<!-- Reveal a cute message -->
+<div class="gameSection" id="revealMessageSection">
+  <h2>💌 Reveal a Sweet Message 💌</h2>
+  <button id="revealMsgBtn" style="padding:10px 20px; font-size:1.2em; border:none; border-radius:10px; background-color:#ff9999; cursor:pointer;">Click to Reveal</button>
+  <div id="revealMessage"></div>
+</div>
+
+<script>
+  // --- Love question buttons ---
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const messageDiv = document.getElementById('message');
+
+  noBtn.addEventListener('mouseenter', () => {
+    // Move "No" button randomly
+    const container = document.getElementById('buttonsContainer');
+    const containerRect = container.getBoundingClientRect();
+    const maxX = container.clientWidth - noBtn.offsetWidth;
+    const maxY = container.clientHeight - noBtn.offsetHeight;
+
+    const randX = Math.random() * maxX;
+    const randY = Math.random() * maxY;
+
+    noBtn.style.position = 'absolute';
+    noBtn.style.left = randX + 'px';
+    noBtn.style.top = randY + 'px';
+  });
+
+  yesBtn.onclick = () => {
+    messageDiv.innerText = "Awwww! I love you so much, my babbby! ❤️🥰";
+  };
+  noBtn.onclick = () => {
+    messageDiv.innerText = "Aww, you can't say no, my babbby! 💖";
+  };
+
+  // --- Catch the Hearts game ---
+  const catchGame = document.getElementById('catchGame');
+  const catchScoreDiv = document.getElementById('catchScore');
+  let catchScore = 0;
+
+  function createHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'fallingHeart';
+    heart.innerText = '❤️';
+    heart.style.left = Math.random() * (catchGame.clientWidth - 30) + 'px';
+    heart.style.top = '-50px';
+
+    heart.onclick = () => {
+      catchScore++;
+      catchScoreDiv.innerText = 'Score: ' + catchScore;
+      heart.remove();
+    };
+
+    catchGame.appendChild(heart);
+
+    let fallInterval = setInterval(() => {
+      let currentTop = parseFloat(heart.style.top);
+      if (currentTop > catchGame.clientHeight) {
+        clearInterval(fallInterval);
+        heart.remove();
+      } else {
+        heart.style.top = currentTop + 3 + 'px';
+      }
+    }, 20);
+  }
+
+  setInterval(createHeart, 800);
+
+  // --- Memory Match Game ---
+  const icons = ['🐶','🐱','🐰','🦊','🐻','🐼','🦁','🐸'];
+  let cards = [];
+  const totalPairs = 8;
+  const gameContainer = document.getElementById('memoryGame');
+
+  function shuffle(array) {
+    for (let i = array.length -1; i >0; i--) {
+      const j = Math.floor(Math.random() * (i+1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+  }
+
+  function setupMemoryGame() {
+    cards = [];
+    const pairIcons = [...icons.slice(0, totalPairs), ...icons.slice(0, totalPairs)];
+    shuffle(pairIcons);
+    gameContainer.innerHTML = '';
+
+    pairIcons.forEach((icon, index) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.icon = icon;
+      card.innerText = '';
+      card.onclick = () => {
+        if (card.classList.contains('matched') || card.innerText !== '') return;
+        card.innerText = icon;
+        checkMatch(card);
+      };
+      cards.push(card);
+      gameContainer.appendChild(card);
+    });
+  }
+
+  let firstCard = null;
+  let lockBoard = false;
+
+  function checkMatch(card) {
+    if (lockBoard) return;
+    if (!firstCard) {
+      firstCard = card;
+      return;
+    }
+    if (firstCard.dataset.icon === card.dataset.icon) {
+      firstCard.classList.add('matched');
+      card.classList.add('matched');
+      firstCard = null;
+    } else {
+      lockBoard = true;
+      setTimeout(() => {
+        firstCard.innerText = '';
+        card.innerText = '';
+        firstCard = null;
+        lockBoard = false;
+      }, 1000);
+    }
+  }
+
+  setupMemoryGame();
+
+  // --- Reveal a cute message ---
+  document.getElementById('revealMsgBtn').onclick = () => {
+    const messages = [
+      "You are my forever, my babbby! 💖",
+      "Every moment with you is magic! ✨",
+      "My heart beats only for you! 💓",
+      "You are the sweetest love of my life! 🍬",
+      "Forever yours, my babbby! 💕"
+    ];
+    const msg = messages[Math.floor(Math.random() * messages.length)];
+    document.getElementById('revealMessage').innerText = msg;
+  };
+</script>
+
+</body>
+</html>
